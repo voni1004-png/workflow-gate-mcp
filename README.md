@@ -1,5 +1,7 @@
 # workflow-gate-mcp
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-voni1004-png-workflow-gate-mcp-7bfb9d79/badge.svg)](https://www.tensorblock.co/mcp/servers/github-voni1004-png-workflow-gate-mcp-7bfb9d79)
+
 [![smithery badge](https://smithery.ai/badge/workflow-gate-mcp)](https://smithery.ai/server/workflow-gate-mcp)
 [![Glama](https://glama.ai/mcp/servers/voni1004-png/workflow-gate-mcp/badges/score.svg)](https://glama.ai/mcp/servers/voni1004-png/workflow-gate-mcp)
 
