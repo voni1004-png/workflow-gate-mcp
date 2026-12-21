@@ -1,5 +1,7 @@
 # workflow-gate-mcp
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-voni1004-png-workflow-gate-mcp-7bfb9d79/badge.svg)](https://www.tensorblock.co/mcp/servers/github-voni1004-png-workflow-gate-mcp-7bfb9d79)
+
 [![Glama](https://glama.ai/mcp/servers/voni1004-png/workflow-gate-mcp/badges/score.svg)](https://glama.ai/mcp/servers/voni1004-png/workflow-gate-mcp)
 
 **GitHub Actions 워크플로우**(`.github/workflows/*.yml`)를 GitHub API·셸 실행·네트워크 없이 오프라인으로 감사하는 MCP 서버 겸 CLI입니다. 표현식 인젝션, pwn-request 패턴(`pull_request_target`, `workflow_run`, `issue_comment`), 하드코딩 토큰·웹훅 URL·시크릿, SHA 미고정 액션, 과도한 `GITHUB_TOKEN` 권한, Job 의존 그래프 문제를 점검하고 두 버전 간 워크플로우 리스크 변화를 비교합니다.
