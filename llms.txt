@@ -1,0 +1,53 @@
+# workflow-gate-mcp
+
+> Offline MCP server and CLI that audits GitHub Actions workflows for expression injection, pwn-request patterns, hardcoded secrets, unpinned actions, token permissions and job DAG problems, and compares workflow risk between two versions. No GitHub API, no shell, no network.
+
+Registry name: io.github.voni1004-png/workflow-gate-mcp
+
+## Install / Run
+- MCP (stdio), from GitHub (works before PyPI publication): `uvx --from git+https://github.com/voni1004-png/workflow-gate-mcp.git workflow-gate-mcp`
+- CLI: `uvx --from git+https://github.com/voni1004-png/workflow-gate-mcp.git workflow-gate security .github/workflows/ci.yml --json`
+- PyPI (after publication): `uvx workflow-gate-mcp`
+- Runtime: Python >= 3.10; dependencies: mcp SDK, pyyaml. Inputs: GitHub Actions workflow YAML files or a directory such as .github/workflows.
+
+## When an agent should call it
+- Right after generating or editing a workflow: `workflow_audit_security` (expression injection, privileged-trigger checkout, secrets), `workflow_check_pinning` (SHA pinning), `workflow_audit_permissions` (write-all, missing permissions), `workflow_validate_dag` (cycles, unknown needs, timeouts).
+- When reviewing an external or fork PR that changes `.github/workflows/`: `workflow_diff_risk` with the base and head versions to catch privilege escalation, new third-party actions and new injection.
+
+## Recommended loop
+`workflow_audit_security` -> `workflow_check_pinning` -> `workflow_audit_permissions` -> `workflow_validate_dag` -> fix -> `workflow_diff_risk(base, head)`.
+
+## MCP Tools (5)
+1. `workflow_audit_security(workflow_path=null, workflow_content=null, strict=false, verbose=false, max_issues=null)` - security audit with 0-100 score.
+2. `workflow_check_pinning(workflow_path=null, workflow_content=null, strict=false, verbose=false, max_issues=null)` - full commit SHA / digest pinning of actions, reusable workflows, docker actions, container and service images.
+3. `workflow_audit_permissions(workflow_path=null, workflow_content=null, strict=false, verbose=false, max_issues=null)` - GITHUB_TOKEN permissions audit.
+4. `workflow_validate_dag(workflow_path=null, workflow_content=null, strict=false, verbose=false, max_issues=null)` - job graph and operational stability validation.
+5. `workflow_diff_risk(base_path=null, head_path=null, base_content=null, head_content=null, verbose=false, max_issues=null)` - INCREASED / UNCHANGED / DECREASED verdict.
+
+Pass either `*_path` or `*_content` (not both). `workflow_path` may be a file or a directory; with no input, `./.github/workflows` is scanned. Paths are resolved inside `WORKFLOWGATE_ALLOWED_DIRS` (default: cwd).
+
+## CLI
+`workflow-gate security [workflow]`, `workflow-gate pinning [workflow]`, `workflow-gate permissions [workflow]`, `workflow-gate dag [workflow]`, `workflow-gate diff BASE HEAD`, `workflow-gate serve`. Common flags: `--json`, `--verbose`, `--max-issues N`, `--strict`, `--allowed-dir DIR`. Exit codes: 0 = PASS/WARN, 1 = FAIL, 3 = input/security error.
+
+## Response envelope
+Every tool returns JSON with `schema_version`, `ok`, `tool`, `status` (PASS/WARN/FAIL), `summary` (headline, counts; `score` for the four audit tools, `base_score`/`head_score` for `workflow_diff_risk`; error responses have no score), `issues[]` (`code`, `severity` CRITICAL/HIGH/MEDIUM/LOW/INFO, `location`, `message`, `fix_hint`), `data`, `next_action`, `truncated`. Default at most 20 issues; `verbose=true` or `max_issues` up to 200. Errors return `ok=false` with `error.code`.
+Status: FAIL if any CRITICAL/HIGH issue (or any MEDIUM/LOW with `strict=true`; INFO never fails); WARN if only MEDIUM/LOW; otherwise PASS. `workflow_diff_risk` returns FAIL only when risk INCREASED with new CRITICAL/HIGH findings, a higher maximum severity or an escalation.
+
+## Issue code families
+- `WFG_*` input, path and security errors (`WFG_PATH_DENIED`, `WFG_SYMLINK_BLOCKED`, `WFG_SIZE_LIMIT`, `WFG_PARSE_ERROR`, `WFG_INPUT_INVALID`)
+- `WFY_YAML_SAFETY_VIOLATION` unsafe YAML (alias bomb, duplicate keys, custom tags, multi-document)
+- `WFS_*` security audit, `WFP_*` pinning, `WFPM_*` permissions, `WFD_*` DAG, `WFR_*` risk diff
+
+## Security defaults
+- Fully offline static analysis; never calls the GitHub API and never executes workflow scripts.
+- Paths confined to `WORKFLOWGATE_ALLOWED_DIRS`; `..`, symlinks/junctions, UNC, URLs, `~`, reserved names rejected.
+- File cap 2 MiB, 20,000 lines; YAML depth 32, 20,000 nodes, 100 aliases, expansion budgets.
+- Zero-leak: secret values are never returned (only variable names, line and pattern kind); YAML errors show line/column only; output sanitizer masks host absolute paths and token patterns.
+
+## Limitations
+Heuristic static rules. A full SHA cannot be verified offline to belong to the claimed repository (impostor commits). Composite actions and reusable workflows in other files are not followed. Cross-job taint via outputs is not tracked.
+
+## Links
+- Source: https://github.com/voni1004-png/workflow-gate-mcp
+- Skill: skills/workflow-gate/SKILL.md
+- License: MIT

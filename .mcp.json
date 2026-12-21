@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "workflow-gate": {
+      "command": "uvx",
+      "args": [
+        "--from",
+        "git+https://github.com/voni1004-png/workflow-gate-mcp.git",
+        "workflow-gate-mcp"
+      ],
+      "env": {
+        "WORKFLOWGATE_ALLOWED_DIRS": "."
+      }
+    }
+  }
+}

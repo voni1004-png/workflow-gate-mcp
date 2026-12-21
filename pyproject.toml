@@ -1,0 +1,78 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "workflow-gate-mcp"
+version = "0.1.0"
+description = "Offline MCP server and CLI that audits GitHub Actions workflows for expression injection, pwn-request patterns, hardcoded secrets, unpinned actions, token permissions, job DAG problems, and risk changes between versions."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [
+  { name = "DG K" },
+]
+keywords = [
+  "mcp",
+  "github-actions",
+  "workflow",
+  "ci-cd",
+  "supply-chain-security",
+  "devsecops",
+  "expression-injection",
+  "action-pinning",
+  "static-analysis",
+  "ai-agents",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Software Development :: Quality Assurance",
+  "Topic :: Security",
+]
+dependencies = [
+  "mcp>=1.2,<2",
+  "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+]
+
+[project.scripts]
+workflow-gate-mcp = "workflow_gate_mcp.server:main"
+workflow-gate = "workflow_gate_mcp.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/voni1004-png/workflow-gate-mcp"
+Repository = "https://github.com/voni1004-png/workflow-gate-mcp"
+Issues = "https://github.com/voni1004-png/workflow-gate-mcp/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/workflow_gate_mcp"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+  "/src",
+  "/tests",
+  "/skills",
+  "/README.md",
+  "/README.ko.md",
+  "/llms.txt",
+  "/server.json",
+  "/smithery.yaml",
+  "/mcp.json",
+  "/.mcp.json",
+  "/.github",
+  "/LICENSE",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
